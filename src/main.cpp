@@ -406,6 +406,7 @@ int main(int argc, char* argv[])
         #define RED_VELVET_SURFACE   4
         #define JADE_SURFACE         6
 
+        /*
         // Desenhamos o modelo da esfera
         model = Matrix_Translate(-2.0f,0.0f,0.0f);
         glUniformMatrix4fv(g_model_uniform, 1 , GL_FALSE , glm::value_ptr(model));
@@ -427,9 +428,75 @@ int main(int argc, char* argv[])
             glUniform1i(g_surface_type_uniform, bunny_surfaces[i]);
             DrawVirtualObject("the_bunny");
         }
+        */
+
+
+        const int bunny_width = 8;
+        const int bunny_height = 5;
+
+        const float flag_half_width = 8.0f;
+        const float flag_half_height = 4.5f;
+
+        const float step_x = (2.0f * flag_half_width) / (bunny_width - 1);
+        const float step_z = (2.0f * flag_half_height) / (bunny_height - 1);
+
+
+        for (int i = 0; i < bunny_width; ++i)
+        {
+            float x = -flag_half_width + i * step_x;
+
+            model = Matrix_Translate(x, 0.0f,  flag_half_height);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, JADE_SURFACE);
+            DrawVirtualObject("the_bunny");
+
+            model = Matrix_Translate(x, 0.0f, -flag_half_height);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, JADE_SURFACE);
+            DrawVirtualObject("the_bunny");
+        }
+
+
+        for (int i = 0; i < bunny_height; ++i)
+        {
+            float z = -flag_half_height + i * step_z;
+
+            model = Matrix_Translate(-flag_half_width, 0.0f, z);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, JADE_SURFACE);
+            DrawVirtualObject("the_bunny");
+
+            model = Matrix_Translate(flag_half_width, 0.0f, z);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, JADE_SURFACE);
+            DrawVirtualObject("the_bunny");
+        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         // Desenhamos o plano do chão
-        model = Matrix_Translate(0.0f,-1.0f,0.0f) * Matrix_Scale(10.0f,1.0f,10.0f);
+        model = Matrix_Translate(0.0f,-1.0f,0.0f) * Matrix_Scale(14.0f,1.0f,14.0f);
         glUniformMatrix4fv(g_model_uniform, 1 , GL_FALSE , glm::value_ptr(model));
         glUniform1i(g_object_id_uniform, PLANE);
         DrawVirtualObject("the_plane");
