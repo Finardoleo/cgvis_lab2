@@ -434,8 +434,8 @@ int main(int argc, char* argv[])
         const int bunny_width = 8;
         const int bunny_height = 6;
 
-        const float flag_half_width = 8.5f;
-        const float flag_half_height = 5.0f;
+        const float flag_half_width = 10.0f;
+        const float flag_half_height = 8.0f;
 
         const float step_x = (2.0f * flag_half_width) / (bunny_width - 1);
         const float step_z = (2.0f * flag_half_height) / (bunny_height - 1);
@@ -481,8 +481,8 @@ int main(int argc, char* argv[])
 
 
         const int diamond_points = 4;
-        const float diamond_half_width = 5.0f;
-        const float diamond_half_height = 3.0f;
+        const float diamond_half_width = 7.0f;
+        const float diamond_half_height = 5.0f;
 
 
         glm::vec2 p0(-diamond_half_width, 0.0f);
@@ -542,6 +542,35 @@ int main(int argc, char* argv[])
             glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
             DrawVirtualObject("the_bunny");
         }
+
+
+
+
+
+
+        const int circle_points = 8;
+        const float circle_radius = 2.5f;
+        const float PI = 3.14f;
+
+        for (int i = 0; i < circle_points; ++i)
+        {
+            float angle = 2.0f * PI * i / circle_points;
+
+            float x = circle_radius * cos(angle);
+            float z = circle_radius * sin(angle);
+
+            model = Matrix_Translate(x, 0.0f, z);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, BLUE_PLASTIC_SURFACE);
+            DrawVirtualObject("the_bunny");
+        }
+
+
+
+
+
+
 
 
 
