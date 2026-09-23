@@ -441,23 +441,31 @@ int main(int argc, char* argv[])
         const float flag_half_width = 10.0f;
         const float flag_half_height = 8.0f;
 
-        const float step_x = (2.0f * flag_half_width) / (bunny_width - 1);
-        const float step_z = (2.0f * flag_half_height) / (bunny_height - 1);
+        const float time = glfwGetTime();
+        const float movement_speed = 0.10f;
 
         for (int i = 0; i < bunny_width; ++i)
         {
-            float x = -flag_half_width + i * step_x;
+            float phase = float(i) / float(bunny_width);
+            float t = fmod(time * movement_speed + phase, 1.0f);
 
-            DrawBunnyWithHat(x, flag_half_height, JADE_SURFACE);
-            DrawBunnyWithHat(x, -flag_half_height, JADE_SURFACE);
+            float x_top = -flag_half_width + t * (2.0f * flag_half_width);
+            DrawBunnyWithHat(x_top, flag_half_height, JADE_SURFACE);
+
+            float x_bottom = flag_half_width - t * (2.0f * flag_half_width);
+            DrawBunnyWithHat(x_bottom, -flag_half_height, JADE_SURFACE);
         }
 
         for (int i = 0; i < bunny_height; ++i)
         {
-            float z = -flag_half_height + i * step_z;
+            float phase = float(i) / float(bunny_height);
+            float t = fmod(time * movement_speed + phase + 0.5f, 1.0f);
 
-            DrawBunnyWithHat(-flag_half_width, z, JADE_SURFACE);
-            DrawBunnyWithHat(flag_half_width, z, JADE_SURFACE);
+            float z_left = -flag_half_height + t * (2.0f * flag_half_height);
+            DrawBunnyWithHat(-flag_half_width, z_left, JADE_SURFACE);
+
+            float z_right = flag_half_height - t * (2.0f * flag_half_height);
+            DrawBunnyWithHat(flag_half_width, z_right, JADE_SURFACE);
         }
 
 
@@ -475,40 +483,39 @@ int main(int argc, char* argv[])
         glm::vec2 p3(0.0f, -diamond_half_height);
 
 
-        for (int i = 0; i < diamond_points; ++i)
+        for (int side = 0; side < 4; ++side)
         {
-            float t = float(i) / float(diamond_points - 1);
-            float x = (1.0f - t) * p0.x + t * p1.x;
-            float z = (1.0f - t) * p0.y + t * p1.y;
+            for (int i = 0; i < diamond_points; ++i)
+            {
+                float phase = float(side) * 0.25f + float(i) / float(diamond_points);
+                float t = fmod(time * movement_speed + phase, 1.0f);
 
-            DrawBunnyWithHat(x, z, GOLD_SURFACE);
-        }
+                float x = 0.0f;
+                float z = 0.0f;
 
-        for (int i = 0; i < diamond_points; ++i)
-        {
-            float t = float(i) / float(diamond_points - 1);
-            float x = (1.0f - t) * p1.x + t * p2.x;
-            float z = (1.0f - t) * p1.y + t * p2.y;
+                if (side == 0)
+                {
+                    x = (1.0f - t) * p0.x + t * p1.x;
+                    z = (1.0f - t) * p0.y + t * p1.y;
+                }
+                else if (side == 1)
+                {
+                    x = (1.0f - t) * p1.x + t * p2.x;
+                    z = (1.0f - t) * p1.y + t * p2.y;
+                }
+                else if (side == 2)
+                {
+                    x = (1.0f - t) * p2.x + t * p3.x;
+                    z = (1.0f - t) * p2.y + t * p3.y;
+                }
+                else
+                {
+                    x = (1.0f - t) * p3.x + t * p0.x;
+                    z = (1.0f - t) * p3.y + t * p0.y;
+                }
 
-            DrawBunnyWithHat(x, z, GOLD_SURFACE);
-        }
-
-        for (int i = 0; i < diamond_points; ++i)
-        {
-            float t = float(i) / float(diamond_points - 1);
-            float x = (1.0f - t) * p2.x + t * p3.x;
-            float z = (1.0f - t) * p2.y + t * p3.y;
-
-            DrawBunnyWithHat(x, z, GOLD_SURFACE);
-        }
-
-        for (int i = 0; i < diamond_points; ++i)
-        {
-            float t = float(i) / float(diamond_points - 1);
-            float x = (1.0f - t) * p3.x + t * p0.x;
-            float z = (1.0f - t) * p3.y + t * p0.y;
-
-            DrawBunnyWithHat(x, z, GOLD_SURFACE);
+                DrawBunnyWithHat(x, z, GOLD_SURFACE);
+            }
         }
 
 
@@ -518,11 +525,12 @@ int main(int argc, char* argv[])
 
         const int circle_points = 8;
         const float circle_radius = 2.5f;
-        const float PI = 3.14f;
+        const float PI = 3.14159265358979323846f;
 
         for (int i = 0; i < circle_points; ++i)
         {
-            float angle = 2.0f * PI * i / circle_points;
+            float phase = float(i) / float(circle_points);
+            float angle = 2.0f * PI * fmod(time * movement_speed + phase, 1.0f);
 
             float x = circle_radius * cos(angle);
             float z = circle_radius * sin(angle);
