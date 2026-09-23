@@ -432,10 +432,10 @@ int main(int argc, char* argv[])
 
 
         const int bunny_width = 8;
-        const int bunny_height = 5;
+        const int bunny_height = 6;
 
-        const float flag_half_width = 8.0f;
-        const float flag_half_height = 4.5f;
+        const float flag_half_width = 8.5f;
+        const float flag_half_height = 5.0f;
 
         const float step_x = (2.0f * flag_half_width) / (bunny_width - 1);
         const float step_z = (2.0f * flag_half_height) / (bunny_height - 1);
@@ -480,12 +480,68 @@ int main(int argc, char* argv[])
 
 
 
+        const int diamond_points = 4;
+        const float diamond_half_width = 5.0f;
+        const float diamond_half_height = 3.0f;
 
 
+        glm::vec2 p0(-diamond_half_width, 0.0f);
+        glm::vec2 p1(0.0f, diamond_half_height);
+        glm::vec2 p2(diamond_half_width, 0.0f);
+        glm::vec2 p3(0.0f, -diamond_half_height);
 
 
+        for (int i = 0; i < diamond_points; ++i)
+        {
+            float t = float(i) / float(diamond_points - 1);
+            float x = (1.0f - t) * p0.x + t * p1.x;
+            float z = (1.0f - t) * p0.y + t * p1.y;
 
+            model = Matrix_Translate(x, 0.0f, z);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
+            DrawVirtualObject("the_bunny");
+        }
 
+        for (int i = 0; i < diamond_points; ++i)
+        {
+            float t = float(i) / float(diamond_points - 1);
+            float x = (1.0f - t) * p1.x + t * p2.x;
+            float z = (1.0f - t) * p1.y + t * p2.y;
+
+            model = Matrix_Translate(x, 0.0f, z);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
+            DrawVirtualObject("the_bunny");
+        }
+
+        for (int i = 0; i < diamond_points; ++i)
+        {
+            float t = float(i) / float(diamond_points - 1);
+            float x = (1.0f - t) * p2.x + t * p3.x;
+            float z = (1.0f - t) * p2.y + t * p3.y;
+
+            model = Matrix_Translate(x, 0.0f, z);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
+            DrawVirtualObject("the_bunny");
+        }
+
+        for (int i = 0; i < diamond_points; ++i)
+        {
+            float t = float(i) / float(diamond_points - 1);
+            float x = (1.0f - t) * p3.x + t * p0.x;
+            float z = (1.0f - t) * p3.y + t * p0.y;
+
+            model = Matrix_Translate(x, 0.0f, z);
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
+            DrawVirtualObject("the_bunny");
+        }
 
 
 
