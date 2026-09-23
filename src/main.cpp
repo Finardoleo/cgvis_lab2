@@ -405,31 +405,35 @@ int main(int argc, char* argv[])
         #define BLUE_PLASTIC_SURFACE 3
         #define RED_VELVET_SURFACE   4
         #define JADE_SURFACE         6
+        #define BROWN_HAT_SURFACE    7
 
-        /*
-        // Desenhamos o modelo da esfera
-        model = Matrix_Translate(-2.0f,0.0f,0.0f);
-        glUniformMatrix4fv(g_model_uniform, 1 , GL_FALSE , glm::value_ptr(model));
-        glUniform1i(g_object_id_uniform, SPHERE);
-        glUniform1i(g_surface_type_uniform, RED_VELVET_SURFACE);
-        DrawVirtualObject("the_sphere");
 
-        // Desenhamos três coelhos com as cores verde, dourada e azul.
-        const int bunny_surfaces[3] = {
-            JADE_SURFACE,
-            GOLD_SURFACE,
-            BLUE_PLASTIC_SURFACE
-        };
-        for (int i = 0; i < 3; ++i)
+
+
+
+
+
+        /////////////////////////////////////////////////////////////////
+
+
+        auto DrawBunnyWithHat = [&](float x, float z, int bunny_surface)
         {
-            model = Matrix_Translate(2.0f * i,0.0f,0.0f);
-            glUniformMatrix4fv(g_model_uniform, 1 , GL_FALSE , glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, bunny_surfaces[i]);
-            DrawVirtualObject("the_bunny");
-        }
-        */
+            glm::mat4 bunny_model = Matrix_Translate(x, 0.0f, z);
 
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(bunny_model));
+            glUniform1i(g_object_id_uniform, BUNNY);
+            glUniform1i(g_surface_type_uniform, bunny_surface);
+            DrawVirtualObject("the_bunny");
+
+            glm::mat4 hat_model = bunny_model
+                                * Matrix_Translate(-0.75f, 0.6f, 0.2f)
+                                * Matrix_Scale(0.3f, 0.2f, 0.3f);
+
+            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(hat_model));
+            glUniform1i(g_object_id_uniform, SPHERE);
+            glUniform1i(g_surface_type_uniform, BROWN_HAT_SURFACE);
+            DrawVirtualObject("the_sphere");
+        };
 
         const int bunny_width = 8;
         const int bunny_height = 6;
@@ -440,40 +444,20 @@ int main(int argc, char* argv[])
         const float step_x = (2.0f * flag_half_width) / (bunny_width - 1);
         const float step_z = (2.0f * flag_half_height) / (bunny_height - 1);
 
-
         for (int i = 0; i < bunny_width; ++i)
         {
             float x = -flag_half_width + i * step_x;
 
-            model = Matrix_Translate(x, 0.0f,  flag_half_height);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, JADE_SURFACE);
-            DrawVirtualObject("the_bunny");
-
-            model = Matrix_Translate(x, 0.0f, -flag_half_height);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, JADE_SURFACE);
-            DrawVirtualObject("the_bunny");
+            DrawBunnyWithHat(x, flag_half_height, JADE_SURFACE);
+            DrawBunnyWithHat(x, -flag_half_height, JADE_SURFACE);
         }
-
 
         for (int i = 0; i < bunny_height; ++i)
         {
             float z = -flag_half_height + i * step_z;
 
-            model = Matrix_Translate(-flag_half_width, 0.0f, z);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, JADE_SURFACE);
-            DrawVirtualObject("the_bunny");
-
-            model = Matrix_Translate(flag_half_width, 0.0f, z);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, JADE_SURFACE);
-            DrawVirtualObject("the_bunny");
+            DrawBunnyWithHat(-flag_half_width, z, JADE_SURFACE);
+            DrawBunnyWithHat(flag_half_width, z, JADE_SURFACE);
         }
 
 
@@ -497,11 +481,7 @@ int main(int argc, char* argv[])
             float x = (1.0f - t) * p0.x + t * p1.x;
             float z = (1.0f - t) * p0.y + t * p1.y;
 
-            model = Matrix_Translate(x, 0.0f, z);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
-            DrawVirtualObject("the_bunny");
+            DrawBunnyWithHat(x, z, GOLD_SURFACE);
         }
 
         for (int i = 0; i < diamond_points; ++i)
@@ -510,11 +490,7 @@ int main(int argc, char* argv[])
             float x = (1.0f - t) * p1.x + t * p2.x;
             float z = (1.0f - t) * p1.y + t * p2.y;
 
-            model = Matrix_Translate(x, 0.0f, z);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
-            DrawVirtualObject("the_bunny");
+            DrawBunnyWithHat(x, z, GOLD_SURFACE);
         }
 
         for (int i = 0; i < diamond_points; ++i)
@@ -523,11 +499,7 @@ int main(int argc, char* argv[])
             float x = (1.0f - t) * p2.x + t * p3.x;
             float z = (1.0f - t) * p2.y + t * p3.y;
 
-            model = Matrix_Translate(x, 0.0f, z);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
-            DrawVirtualObject("the_bunny");
+            DrawBunnyWithHat(x, z, GOLD_SURFACE);
         }
 
         for (int i = 0; i < diamond_points; ++i)
@@ -536,11 +508,7 @@ int main(int argc, char* argv[])
             float x = (1.0f - t) * p3.x + t * p0.x;
             float z = (1.0f - t) * p3.y + t * p0.y;
 
-            model = Matrix_Translate(x, 0.0f, z);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, GOLD_SURFACE);
-            DrawVirtualObject("the_bunny");
+            DrawBunnyWithHat(x, z, GOLD_SURFACE);
         }
 
 
@@ -559,17 +527,13 @@ int main(int argc, char* argv[])
             float x = circle_radius * cos(angle);
             float z = circle_radius * sin(angle);
 
-            model = Matrix_Translate(x, 0.0f, z);
-            glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(model));
-            glUniform1i(g_object_id_uniform, BUNNY);
-            glUniform1i(g_surface_type_uniform, BLUE_PLASTIC_SURFACE);
-            DrawVirtualObject("the_bunny");
+            DrawBunnyWithHat(x, z, BLUE_PLASTIC_SURFACE);
         }
 
 
 
 
-
+        /////////////////////////////////////////////////////////////////
 
 
 
