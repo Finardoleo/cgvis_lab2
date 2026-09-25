@@ -32,17 +32,19 @@
 
 <mark>`
 
-    - Aumente o valor da varíavel farplane para garantir que todo o cen´ario seja visível pela câmera ao mesmo tempo
-    - Ajuste a escala do chão para acomodar corretamente o tamanho da bandeira desejada
-    - Crie uma função única para desenhar um coelho e, usando a matriz de modelagem do coelho como coordenadas relativas, posicionar a boina em sua cabeça (neste contexto a boiana é uma esféra marrom, é necessário adicionar o RGB da cor marrom em shader_fragment.gisl para quando surface_type == 7 e definir em main.cpp BROWN_HAT_SURFACE = 7) 
-    - Defina as dimensões do perímetro da bandeira em número de coelhos
-    - Use dois loops para desenhar os lados maiores e menos do retângulo exterior
-    - Calcule a posição de cada coelho em função de tempo para produzir movimento
-    - Defina 4 pontos para criar um losango dentro do perímetro da bandeira
-    - Crie caminhos entre esses pontos para movimentar os coelhos ao longo das arretas
-    - Crie um círculo dentro do losango
-    - Use o seno e cosseno para gerar as posições dos coelhos ao redor do centro 
-    - Distribua os coelhos pela circunferência com um espaçamento uniforme
+    - Aumente o valor da variável farplane para  que todo o cenário seja visível pela câmera ao mesmo tempo;
+    - Ajuste a escala do chão para acomodar o tamanho de bandeira desejado;
+    - Crie uma função única para desenhar um coelho com ua boina, usando a matriz de modelagem do próprio coelho como referência para posicionar a boina, a boina nesse contexto é uma esfera marrom, então adicione a cor marrom em shader_fragment.glsl para surface_type == 7 e defina BROWN_HAT_SURFACE = 7 na mai;
+    - Defina as dimensões do perímetro da bandeira em número de coelhos, para esse trabalho usei o video de referência e contei 8 coelhos de comprimento e 6 de largura.
+    - Desenhe o retângulo externo da bandeira com dois loops principais, um para os lados menores e outro para os maiores, posicionando os coelhos ao longo das bordas.
+    - Defina quatro pontos para formar o losango interno e calcule as posições dos coelhos ao longo de cada aresta do polígono, mantendo a mesma velocidade de movimentação em todos os trechos. Novamente defina o lado do losango em número de coelhos, seguindo o video de referência eu defini 4 coelhos por lado.
+    - Crie o círculo interno usando funções trigonométricas e distribua os coelhos ao longo da circunferência com espaçamento uniforme. Usando o video de referência defini 8 coelhos para servir como círculo.
+    - Calcule a posição de TODOS coelho em função do tempo com fmod e uma velocidade global, garantindo que todos os grupos se movam sincronizados.
+    - Determine para cada gurpo de coelhos o vetor de deslocamento do próximo ponto do caminho e calcule o ângulo correspondente com atan2(dz, dx).
+    - Aplique a rotação do corpo do coelho em torno do eixo Y antes de desenhá-lo.
+    - Aplique uma elevação vertical em y usando seno para simular um salto inclinando o coelho.
+
+    
 
 
 `</mark>
@@ -50,13 +52,13 @@
 ## Principais dificuldades encontradas durante o desenvolvimento (formato livre)
 
 <mark>`
-Certamente minha maior dificuldade é com a movimentação dos coelhos. Até o momento de escrita apenas fui capaz de fazer os coelhos se deslocarem em linha reta. Entretanto, não consegui de forma satisfatória arrumar a direção e sentido em que os coelhos estão virados e adicionar uma animação semelhante ao de salto. Em alguma tentativas os coelhos se movimentavam de uma forma análoga a saltar, mas o movimento era mais semelhante a um espiral avançando pelo eixo.
+Certamente minha maior dificuldade é com a movimentação dos coelhos. Até o momento de escrita apenas fui capaz de fazer os coelhos se deslocarem em linha reta. Entretanto, não consegui de forma satisfatória arrumar a direção e sentido em que os coelhos estão virados e não estou satisfeito com a animação de salto dos coelhos.
 `</mark>
 
 ## Você acha que conseguiu resolver o problema de forma adequada?
 
 <mark>`
-Até o momento de escrita eu acredito que não consegui resolver o problema de forma adequada. Apesar de certamente ter conseguido uma base para o resto da tarefa, ainda não fui capaz de resolver os detalhes mais complexos.
+Até o momento de escrita eu acredito que não consegui resolver o problema de forma adequada. Apesar de certamente ter conseguido uma base para o resto da tarefa, meu trabalho é grosseiro e precisa ser refinado para ficar da forma que eu gostaria.
 `</mark>
 
 ## Se você quiser compartilhar mais alguma coisa, coloque aqui:
