@@ -416,9 +416,36 @@ int main(int argc, char* argv[])
         /////////////////////////////////////////////////////////////////
 
 
-        auto DrawBunnyWithHat = [&](float x, float z, int bunny_surface)
+        auto DrawBunnyWithHat = [&](float x, float z, int bunny_surface, float move_phase)
         {
-            glm::mat4 bunny_model = Matrix_Translate(x, 0.0f, z);
+            const float pi = 3.14;
+            const float half_turn = pi / 4.0f;
+            const float jump_height = 0.55f;
+
+            float bunny_y = 0.0f;
+            float bunny_roll = 0.0f;
+
+            if (move_phase < 0.35f)
+            {
+                float s = move_phase / 0.35f;
+                bunny_y = jump_height * s * s;
+                bunny_roll = -half_turn * s;
+            }
+            else if (move_phase < 0.70f)
+            {
+                float s = (move_phase - 0.35f) / 0.35f;
+                bunny_y = jump_height * (1.0f - s * s);
+                bunny_roll = -half_turn + (pi / 2.0f) * s;
+            }
+            else
+            {
+                float s = (move_phase - 0.70f) / 0.30f;
+                bunny_y = jump_height * (1.0f - s);
+                bunny_roll = half_turn * (1.0f - s);
+            }
+
+            glm::mat4 bunny_model = Matrix_Translate(x, bunny_y, z)
+                                  * Matrix_Rotate_Z(bunny_roll);
 
             glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(bunny_model));
             glUniform1i(g_object_id_uniform, BUNNY);
@@ -450,10 +477,10 @@ int main(int argc, char* argv[])
             float t = fmod(time * movement_speed + phase, 1.0f);
 
             float x_top = -flag_half_width + t * (2.0f * flag_half_width);
-            DrawBunnyWithHat(x_top, flag_half_height, JADE_SURFACE);
+            DrawBunnyWithHat(x_top, flag_half_height, JADE_SURFACE, t);
 
             float x_bottom = flag_half_width - t * (2.0f * flag_half_width);
-            DrawBunnyWithHat(x_bottom, -flag_half_height, JADE_SURFACE);
+            DrawBunnyWithHat(x_bottom, -flag_half_height, JADE_SURFACE, t);
         }
 
         for (int i = 0; i < bunny_height; ++i)
@@ -462,10 +489,10 @@ int main(int argc, char* argv[])
             float t = fmod(time * movement_speed + phase + 0.5f, 1.0f);
 
             float z_left = -flag_half_height + t * (2.0f * flag_half_height);
-            DrawBunnyWithHat(-flag_half_width, z_left, JADE_SURFACE);
+            DrawBunnyWithHat(-flag_half_width, z_left, JADE_SURFACE, t);
 
             float z_right = flag_half_height - t * (2.0f * flag_half_height);
-            DrawBunnyWithHat(flag_half_width, z_right, JADE_SURFACE);
+            DrawBunnyWithHat(flag_half_width, z_right, JADE_SURFACE, t);
         }
 
 
@@ -514,7 +541,7 @@ int main(int argc, char* argv[])
                     z = (1.0f - t) * p3.y + t * p0.y;
                 }
 
-                DrawBunnyWithHat(x, z, GOLD_SURFACE);
+                DrawBunnyWithHat(x, z, GOLD_SURFACE, t);
             }
         }
 
@@ -530,12 +557,13 @@ int main(int argc, char* argv[])
         for (int i = 0; i < circle_points; ++i)
         {
             float phase = float(i) / float(circle_points);
-            float angle = 2.0f * PI * fmod(time * movement_speed + phase, 1.0f);
+            float t = fmod(time * movement_speed + phase, 1.0f);
+            float angle = 2.0f * PI * t;
 
             float x = circle_radius * cos(angle);
             float z = circle_radius * sin(angle);
 
-            DrawBunnyWithHat(x, z, BLUE_PLASTIC_SURFACE);
+            DrawBunnyWithHat(x, z, BLUE_PLASTIC_SURFACE, t);
         }
 
 
