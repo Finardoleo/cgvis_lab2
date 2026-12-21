@@ -44,7 +44,11 @@
     - Aplique a rotação do corpo do coelho em torno do eixo Y antes de desenhá-lo.
     - Aplique uma elevação vertical em y usando seno para simular um salto inclinando o coelho.
 
-    
+        **** O resto das instruções se referem ao que foi feito para a revisão do lab.
+
+    - Agora, modifique o ângulo para que leve em conta que a frente do coelho é o −X do modelo, para isso gire o modelo em torno do eixo y. O vetor de deslocamento do trecho onde o coelho está deriva o ângulo e então use a função atan2 para terminar de calcular a direção. Por causa do -X, o sinal de dx entra invertido. A rotação em Y deve ser aplicada antes da inclinação.
+    - Realize o 'pulo'. Altura e inclinação ficam sincronizadas. Para isso use uma função seno onde o argumento é a fase do salto vezes pi. A ordem das transformações é T * Ry * Rz. Rz inclina o coelho para tras e Ry gira ele para a direção do movimento e então vai para a posição do chão T. A inclinação tem de ser em torno do eixo local z. A cabeça deve subir durante a inclinação, ou seja, o ângulo deve ser negativo.
+    - Agora modifique a posição para ela seja derivada do comprimento do arco, com velocidade linear constante (velocidade é a mesma para todos os coelhos). Ao chegar perto dos vértices, o modelo do coelho deve ir girando aos poucos do ângulo do segmento atual para o do próximo, ou seja, interpole os ângulos (somente acontece em uma determinada janela de distância do vértice). O giro deve seguir o caminho angular mais curto. O movimento tem de ser no sentido horário. Os coelhos devem ser distribuídos de forma uniforme pelos seus respectivos perímetros, cada um com um deslocamento dado por total * b / count.
 
 
 `</mark>
@@ -53,12 +57,25 @@
 
 <mark>`
 Certamente minha maior dificuldade é com a movimentação dos coelhos. Até o momento de escrita apenas fui capaz de fazer os coelhos se deslocarem em linha reta. Entretanto, não consegui de forma satisfatória arrumar a direção e sentido em que os coelhos estão virados e não estou satisfeito com a animação de salto dos coelhos.
+
+
+Segunda parte:
+
+
+Ainda afirmo que minha maior dificuldade foi com a movimentação does coelhos. Entretanto, ao enfrentar o mesmo problema com calma, mais estudo e utilizando outras ferramentas, consegui com um pouco de esforço melhorar o que já existia, apesar de demandar muitas alterações visto que a versão original estava ainda longe do que deveria ser. 
+
 `</mark>
 
 ## Você acha que conseguiu resolver o problema de forma adequada?
 
 <mark>`
 Até o momento de escrita eu acredito que não consegui resolver o problema de forma adequada. Apesar de certamente ter conseguido uma base para o resto da tarefa, meu trabalho é grosseiro e precisa ser refinado para ficar da forma que eu gostaria.
+
+
+Segunda parte:
+
+
+Acredito que ao abordar o problema novamente consegui resolver de uma forma satisfatória. Revisando a última versão, ficou evidente que o projeto ainda estava inacabado, mas a base já estava feita e, portanto, foi possível enfocar os esforços naquilo que precisa melhorar.
 `</mark>
 
 ## Se você quiser compartilhar mais alguma coisa, coloque aqui:
