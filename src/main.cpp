@@ -38,6 +38,7 @@
 // Headers da biblioteca GLM: criação de matrizes e vetores.
 #include <glm/mat4x4.hpp>
 #include <glm/vec4.hpp>
+#include <glm/vec2.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
 // Headers da biblioteca para carregar modelos obj
@@ -356,7 +357,6 @@ int main(int argc, char* argv[])
         glm::vec4 camera_view_vector = camera_lookat_l - camera_position_c; // Vetor "view", sentido para onde a câmera está virada
         glm::vec4 camera_up_vector   = glm::vec4(0.0f,1.0f,0.0f,0.0f); // Vetor "up" fixado para apontar para o "céu" (eito Y global)
 
-        // Computamos a matriz "View" utilizando os parâmetros da câmera para
         // definir o sistema de coordenadas da câmera.  Veja slides 2-14, 184-190 e 236-242 do documento Aula_08_Sistemas_de_Coordenadas.pdf.
         glm::mat4 view = Matrix_Camera_View(camera_position_c, camera_view_vector, camera_up_vector);
 
@@ -416,36 +416,36 @@ int main(int argc, char* argv[])
         /////////////////////////////////////////////////////////////////
 
 
-        auto DrawBunnyWithHat = [&](float x, float z, int bunny_surface, float move_phase)
+        const float PI = 3.14159265358979323846f;
+        const float time = (float)glfwGetTime();
+
+        // Parâmetros da animação (iguais para todos os grupos de coelhos)
+        const float walk_speed    = 2.5f;   // unidades de mundo por segundo (velocidade LINEAR)
+        const float hop_frequency = 1.1f;   // saltos por segundo
+        const float hop_height    = 0.45f;  // altura máxima do salto
+        const float hop_tilt      = 0.35f;  // inclinação máxima para trás (rad)
+        const float corner_window = 2.0f;   // distância (antes/depois do vértice) usada para suavizar curvas
+
+        auto AngleLerp = [](float a, float b, float k) -> float
         {
-            const float pi = 3.14;
-            const float half_turn = pi / 4.0f;
-            const float jump_height = 0.55f;
+            float d = atan2(sin(b - a), cos(b - a));
+            return a + d * k;
+        };
+        auto SmoothStep = [](float k) -> float
+        {
+            k = std::min(1.0f, std::max(0.0f, k));
+            return k * k * (3.0f - 2.0f * k);
+        };
 
-            float bunny_y = 0.0f;
-            float bunny_roll = 0.0f;
-
-            if (move_phase < 0.35f)
-            {
-                float s = move_phase / 0.35f;
-                bunny_y = jump_height * s * s;
-                bunny_roll = -half_turn * s;
-            }
-            else if (move_phase < 0.70f)
-            {
-                float s = (move_phase - 0.35f) / 0.35f;
-                bunny_y = jump_height * (1.0f - s * s);
-                bunny_roll = -half_turn + (pi / 2.0f) * s;
-            }
-            else
-            {
-                float s = (move_phase - 0.70f) / 0.30f;
-                bunny_y = jump_height * (1.0f - s);
-                bunny_roll = half_turn * (1.0f - s);
-            }
+        auto DrawBunnyWithHat = [&](float x, float z, float yaw, float hop, int bunny_surface)
+        {
+            float s = sin(PI * hop);             
+            float bunny_y = hop_height * s;       
+            float pitch   = -hop_tilt * s;        
 
             glm::mat4 bunny_model = Matrix_Translate(x, bunny_y, z)
-                                  * Matrix_Rotate_Z(bunny_roll);
+                                  * Matrix_Rotate_Y(yaw)
+                                  * Matrix_Rotate_Z(pitch);
 
             glUniformMatrix4fv(g_model_uniform, 1, GL_FALSE, glm::value_ptr(bunny_model));
             glUniform1i(g_object_id_uniform, BUNNY);
@@ -462,123 +462,90 @@ int main(int argc, char* argv[])
             DrawVirtualObject("the_sphere");
         };
 
-        const int bunny_width = 8;
-        const int bunny_height = 6;
-
-        const float flag_half_width = 10.0f;
-        const float flag_half_height = 8.0f;
-
-        const float time = glfwGetTime();
-        const float movement_speed = 0.10f;
-
-        for (int i = 0; i < bunny_width; ++i)
+        auto DrawBunniesOnPolygon = [&](const std::vector<glm::vec2>& pts, int count, int bunny_surface)
         {
-            float phase = float(i) / float(bunny_width);
-            float t = fmod(time * movement_speed + phase, 1.0f);
-
-            float x_top = -flag_half_width + t * (2.0f * flag_half_width);
-            DrawBunnyWithHat(x_top, flag_half_height, JADE_SURFACE, t);
-
-            float x_bottom = flag_half_width - t * (2.0f * flag_half_width);
-            DrawBunnyWithHat(x_bottom, -flag_half_height, JADE_SURFACE, t);
-        }
-
-        for (int i = 0; i < bunny_height; ++i)
-        {
-            float phase = float(i) / float(bunny_height);
-            float t = fmod(time * movement_speed + phase + 0.5f, 1.0f);
-
-            float z_left = -flag_half_height + t * (2.0f * flag_half_height);
-            DrawBunnyWithHat(-flag_half_width, z_left, JADE_SURFACE, t);
-
-            float z_right = flag_half_height - t * (2.0f * flag_half_height);
-            DrawBunnyWithHat(flag_half_width, z_right, JADE_SURFACE, t);
-        }
-
-
-
-
-
-        const int diamond_points = 4;
-        const float diamond_half_width = 7.0f;
-        const float diamond_half_height = 5.0f;
-
-
-        glm::vec2 p0(-diamond_half_width, 0.0f);
-        glm::vec2 p1(0.0f, diamond_half_height);
-        glm::vec2 p2(diamond_half_width, 0.0f);
-        glm::vec2 p3(0.0f, -diamond_half_height);
-
-
-        for (int side = 0; side < 4; ++side)
-        {
-            for (int i = 0; i < diamond_points; ++i)
+            const int n = (int)pts.size();
+            std::vector<float> seg_len(n), seg_start(n), seg_yaw(n);
+            float total = 0.0f;
+            for (int i = 0; i < n; ++i)
             {
-                float phase = float(side) * 0.25f + float(i) / float(diamond_points);
-                float t = fmod(time * movement_speed + phase, 1.0f);
-
-                float x = 0.0f;
-                float z = 0.0f;
-
-                if (side == 0)
-                {
-                    x = (1.0f - t) * p0.x + t * p1.x;
-                    z = (1.0f - t) * p0.y + t * p1.y;
-                }
-                else if (side == 1)
-                {
-                    x = (1.0f - t) * p1.x + t * p2.x;
-                    z = (1.0f - t) * p1.y + t * p2.y;
-                }
-                else if (side == 2)
-                {
-                    x = (1.0f - t) * p2.x + t * p3.x;
-                    z = (1.0f - t) * p2.y + t * p3.y;
-                }
-                else
-                {
-                    x = (1.0f - t) * p3.x + t * p0.x;
-                    z = (1.0f - t) * p3.y + t * p0.y;
-                }
-
-                DrawBunnyWithHat(x, z, GOLD_SURFACE, t);
+                glm::vec2 d = pts[(i + 1) % n] - pts[i];
+                seg_len[i]   = sqrt(d.x * d.x + d.y * d.y);
+                seg_yaw[i]   = atan2(d.y, -d.x);   
+                seg_start[i] = total;
+                total += seg_len[i];
             }
-        }
 
+            for (int b = 0; b < count; ++b)
+            {
+                float s = fmod(time * walk_speed + total * float(b) / float(count), total);
 
+                int i = n - 1;
+                for (int k = 0; k < n; ++k)
+                    if (s < seg_start[k] + seg_len[k]) { i = k; break; }
 
+                float d = s - seg_start[i];
+                float L = seg_len[i];
+                float u = d / L;
 
+                glm::vec2 p = (1.0f - u) * pts[i] + u * pts[(i + 1) % n];
 
+                // Suavização da curva nos vértices
+                float w = std::min(corner_window, 0.5f * L);
+                float yaw = seg_yaw[i];
+                if (d > L - w)
+                {
+                    float k = (d - (L - w)) / (2.0f * w);          // 0 .. 0.5
+                    yaw = AngleLerp(seg_yaw[i], seg_yaw[(i + 1) % n], SmoothStep(k));
+                }
+                else if (d < w)
+                {
+                    float k = 0.5f + d / (2.0f * w);               // 0.5 .. 1
+                    yaw = AngleLerp(seg_yaw[(i + n - 1) % n], seg_yaw[i], SmoothStep(k));
+                }
 
-        const int circle_points = 8;
+                float hop = fmod(time * hop_frequency + 0.37f * float(b), 1.0f);
+                DrawBunnyWithHat(p.x, p.y, yaw, hop, bunny_surface);
+            }
+        };
+
+        // Bordas da bandeira (verde): 2*8 + 2*6 coelhos
+        const float flag_half_width  = 10.0f;
+        const float flag_half_height = 8.0f;
+        std::vector<glm::vec2> flag_pts = {
+            glm::vec2( flag_half_width,  flag_half_height),
+            glm::vec2(-flag_half_width,  flag_half_height),
+            glm::vec2(-flag_half_width, -flag_half_height),
+            glm::vec2( flag_half_width, -flag_half_height)
+        };
+        DrawBunniesOnPolygon(flag_pts, 2 * 8 + 2 * 6, JADE_SURFACE);
+
+        // Losango (amarelo): 4 coelhos por lado
+        const float diamond_half_width  = 7.0f;
+        const float diamond_half_height = 5.0f;
+        std::vector<glm::vec2> diamond_pts = {
+            glm::vec2(-diamond_half_width, 0.0f),
+            glm::vec2(0.0f, -diamond_half_height),
+            glm::vec2( diamond_half_width, 0.0f),
+            glm::vec2(0.0f,  diamond_half_height)
+        };
+        DrawBunniesOnPolygon(diamond_pts, 4 * 4, GOLD_SURFACE);
+
+        // Círculo (azul): 8 coelhos, mesma velocidade linear
+        const int   circle_points = 8;
         const float circle_radius = 2.5f;
-        const float PI = 3.14159265358979323846f;
-
-        for (int i = 0; i < circle_points; ++i)
+        for (int b = 0; b < circle_points; ++b)
         {
-            float phase = float(i) / float(circle_points);
-            float t = fmod(time * movement_speed + phase, 1.0f);
-            float angle = 2.0f * PI * t;
-
+            float angle = (time * walk_speed) / circle_radius + 2.0f * PI * float(b) / float(circle_points);
             float x = circle_radius * cos(angle);
             float z = circle_radius * sin(angle);
-
-            DrawBunnyWithHat(x, z, BLUE_PLASTIC_SURFACE, t);
+            // tangente = (-sin, cos) ; frente do coelho = -X local
+            float yaw = atan2(cos(angle), sin(angle));
+            float hop = fmod(time * hop_frequency + 0.37f * float(b), 1.0f);
+            DrawBunnyWithHat(x, z, yaw, hop, BLUE_PLASTIC_SURFACE);
         }
 
-
-
-
         /////////////////////////////////////////////////////////////////
-
-
-
-
-
-
-
-
-
 
         // Desenhamos o plano do chão
         model = Matrix_Translate(0.0f,-1.0f,0.0f) * Matrix_Scale(14.0f,1.0f,14.0f);
@@ -1652,4 +1619,3 @@ void PrintObjModelInfo(ObjModel* model)
 
 // set makeprg=cd\ ..\ &&\ make\ run\ >/dev/null
 // vim: set spell spelllang=pt_br :
-
